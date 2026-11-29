@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Login 
+{% endblock title %}
+
+{% block content %}
+
+<main class="d-flex align-items-center justify-content-center min-vh-100 bg-body-tertiary p-3">
+
+  <div class="card border-0 shadow-lg rounded-4 w-100" style="max-width: 420px;">
+
+    <div class="card-body p-4 p-md-5">
+
+      <!-- Header -->
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle fg-primary rounded-4 mb-3"
+             style="width: 56px; height: 56px;">
+          <i class="bi bi-shield-lock-fill fs-3"></i>
+        </div>
+
+        <h1 class="h4 fw-bold mb-2">Welcome back</h1>
+        <p class="fg-body-secondary small mb-0">
+          Sign in to continue to your account
+        </p>
+      </div>
+
+      <!-- Social / Alternative Login -->
+      <div class="d-grid gap-2 mb-4">
+
+        <button class="btn-outline theme-secondary rounded-3 py-2 fw-medium"
+                type="button">
+          <i class="bi bi-envelope-at me-2"></i>
+          Continue with Email
+        </button>
+
+        <a href="/admin/login/" class="btn-outline theme-secondary rounded-3 py-2 fw-medium"
+                type="button">
+          <i class="bi bi-key me-2"></i>
+          Continue with Password
+        </a>
+
+      </div>
+
+      <!-- Divider -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <hr class="flex-grow-1 opacity-25">
+        <span class="fg-body-secondary small">OR CONTINUE WITH PHONE</span>
+        <hr class="flex-grow-1 opacity-25">
+      </div>
+
+      <!-- Send OTP -->
+      <form method="post" id="send-code">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+
+          <label for="phone" class="form-label fw-medium small">
+            Phone number
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-body border-end-0 rounded-start-3">
+              <i class="bi bi-phone fg-body-secondary"></i>
+            </span>
+
+            <input
+              type="tel"
+              class="form-control border-start-0 rounded-end-3 py-2"
+              id="phone"
+              name="phone"
+              placeholder="09123456789"
+              pattern="[0-9]{11}"
+              inputmode="numeric"
+              autocomplete="tel"
+              required
+            >
+
+          </div>
+
+          <div class="form-text fg-danger" id="send-form-error"></div>
+
+        </div>
+
+        <button class="btn-solid theme-primary w-100 rounded-3 py-2 fw-semibold"
+                type="submit">
+          Send verification code
+          <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+
+      </form>
+
+      <!-- Verify OTP -->
+      <form method="post" class="d-none" id="verify-otp">
+
+        {% csrf_token %}
+
+        <div class="text-center mb-4">
+          <h2 class="h6 fw-semibold">Verify your number</h2>
+
+          <p class="small fg-body-secondary mb-0">
+            We've sent a verification code to your phone.
+          </p>
+        </div>
+
+        <div class="mb-4">
+
+          <label for="otpCode" class="form-label small fw-medium">
+            Verification code
+          </label>
+
+          <input
+            type="text"
+            class="form-control form-control-lg text-center rounded-3 fw-semibold"
+            id="otpCode"
+            name="code"
+            placeholder="000000"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            required
+          >
+
+          <div class="form-text fg-danger" id="verify-form-error"></div>
+
+        </div>
+
+        <button class="btn-solid theme-primary w-100 rounded-3 py-2 fw-semibold"
+                type="submit">
+          Verify and continue
+          <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+
+      </form>
+
+      <!-- Footer -->
+      <div class="text-center mt-4">
+        <p class="small fg-body-secondary mb-0">
+          Secure authentication
+          <i class="bi bi-shield-check fg-success ms-1"></i>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+{% endblock content %}
+
+{% block extra_scripts %}
+<script>
+
+
+const SendCodeForm = $("#send-code");
+const VerifyOtpForm = $("#verify-otp");
+
+SendCodeForm.on("submit", function(e){
+  e.preventDefault();
+  
+  $.ajax({
+    type : "POST",
+    url : "{% url 'accounts:api-v1:send-verify-code' %}",
+    data : {
+      phone : $("#phone").val()
+    },
+
+    success : function(res){
+      SendCodeForm.addClass("d-none");
+      VerifyOtpForm.removeClass("d-none");
+    },
+    error : function(xhr, errmg, err){
+      $("#send-form-error").html(xhr?.responseJSON?.error)
+    }
+  })
+
+})
+
+
+VerifyOtpForm.on("submit", function(e){
+
+  e.preventDefault();
+
+  const phone_number = $("#phone").val();
+
+  $.ajax({
+    method : "POST",
+    url : "{% url 'accounts:staff_login' %}",
+    data : {
+      phone : phone_number,
+      otp_code : $("#otpCode").val(),
+      csrfmiddlewaretoken : "{{csrf_token}}"
+    },
+    success : function(res){
+      console.log(res);
+      window.location.href = "/admin";
+    },
+    error : function(xhr, errmg, err){
+      $("#verify-form-error").html(xhr?.responseJSON?.error);
+    }
+  })
+
+})
+
+</script>
+{% endblock extra_scripts %}
