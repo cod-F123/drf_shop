@@ -8,6 +8,9 @@ app_name = "api-v1"
 urlpatterns = [
     path('send-verify-code/', views.SendVerificationCodeApiView.as_view() ,name='send-verify-code'),
     path('login-otp/', views.LoginWithOtpApiView.as_view(), name="login-otp"),
+    
+    path('send-verify-code-email/', views.SendVerificationCodeWithEmailApiView.as_view(), name="send-code-email"),
+    path('login-otp-email/', views.LoginWithOtpEmailApiView.as_view(), name="login-otp-user"),
 
     path("token/refresh/", TokenRefreshView.as_view(), name="refresh-token"),
 

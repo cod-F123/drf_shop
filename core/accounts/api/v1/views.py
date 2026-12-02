@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import User, AddressUser
-from .serializers import SendVerifyCodeSerializer, VerifyCodeSerializer, UserInfoSerailzier, AddressUserSerializer
+from .serializers import SendVerifyCodeSerializer, VerifyCodeSerializer, SendVerifyCodeWithEmailSerializer, VerifyCodeEmailSerializer, UserInfoSerailzier, AddressUserSerializer
 from .permissions import IsOwner
 
 class SendVerificationCodeApiView(CreateAPIView):
@@ -29,7 +29,27 @@ class LoginWithOtpApiView(GenericAPIView):
             return Response({'access': str(refresh.access_token), 'refresh': str(refresh)})
 
         return Response({'details' : serailzier.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+class SendVerificationCodeWithEmailApiView(CreateAPIView):
     
+    serializer_class = SendVerifyCodeWithEmailSerializer
+
+class LoginWithOtpEmailApiView(GenericAPIView):
+    serializer_class = VerifyCodeEmailSerializer
+
+    def post(self, request):
+        serailzier = self.serializer_class(data = request.data)
+
+        if serailzier.is_valid():
+            user = User.objects.get(email = serailzier.validated_data.get('email'))
+            user.is_verified = True
+            user.save()
+
+            refresh = RefreshToken.for_user(user=user)
+
+            return Response({'access': str(refresh.access_token), 'refresh': str(refresh)})
+
+        return Response({'details' : serailzier.errors}, status=status.HTTP_400_BAD_REQUEST)
 
 class UserInfoApiView( RetrieveUpdateAPIView ):
     permission_classes = [IsAuthenticated]
