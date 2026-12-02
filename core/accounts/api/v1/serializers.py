@@ -1,6 +1,9 @@
 from rest_framework import serializers
 from accounts.models import User, OtpCode, Profile, AddressUser
 
+from mail_templated import EmailMessage
+from django.conf import settings
+from ..utils import EmialThreading
 
 class SendVerifyCodeSerializer(serializers.ModelSerializer):
     otp_code = serializers.CharField(read_only=True)
@@ -74,7 +77,13 @@ class SendVerifyCodeWithEmailSerializer(serializers.ModelSerializer):
         return rep
 
     def create(self, validated_data):
-        return OtpCode.objects.create(user = validated_data['user'])
+        user = validated_data['user']
+        otp_code = OtpCode.objects.create(user = user)
+        
+        email = EmailMessage("emails/otp_verification.tpl",context={"username": user.email, "otp_code" : otp_code.otp_code},from_email=settings.DEFAULT_FROM_EMAIL, to=[user.email])
+        EmialThreading(email).start()
+        
+        return otp_code
     
     class Meta:
         model = OtpCode

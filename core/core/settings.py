@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     'drf_yasg',
     'tinymce',
     'corsheaders',
+    'anymail',
+    'mail_templated',
 
     'accounts',
     'shop',
@@ -219,7 +221,15 @@ if USE_CLOUDINARY:
     STORAGES["default"] = {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         }
-        
+
+
+# Anymail Config
+ANYMAIL = {
+    "RESEND_API_KEY": config("RESEND_API_KEY"), 
+}     
+EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL")
+
 
 # Production settings
 if not DEBUG:
