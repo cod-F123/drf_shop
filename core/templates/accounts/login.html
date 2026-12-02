@@ -222,7 +222,7 @@
 
           </div>
 
-          <div class="form-text fg-danger" id="send-form-error"></div>
+          <div class="form-text fg-danger" id="send-form-error-email"></div>
 
         </div>
 
@@ -271,7 +271,7 @@
             </div>
           </div>
 
-          <div class="form-text fg-danger" id="verify-form-error"></div>
+          <div class="form-text fg-danger" id="verify-form-error-email"></div>
 
         </div>
 
@@ -282,7 +282,7 @@
         </button>
         <button class="btn-outline theme-secondary w-100 rounded-3 mt-1 py-2 fw-semibold back-step-btn"
                 type="button">
-          Edit phone number
+          Edit Email
           <i class="bi bi-pencil ms-1"></i>
         </button>
 
@@ -352,6 +352,8 @@ backStepBTN.on("click", function(e){
       SendCodeForm.removeClass("d-none");
       break;
     case "EMAIL_OTP":
+      VerifyOtpFormEmail.addClass("d-none");
+      SendCodeFormEmail.removeClass("d-none");
       break;
     
     default:
@@ -394,10 +396,10 @@ VerifyOtpForm.on("submit", function(e){
     data : {
       phone : phone_number,
       otp_code : $("#otpCode").val(),
+      login_method : "PHONE",
       csrfmiddlewaretoken : "{{csrf_token}}"
     },
     success : function(res){
-      console.log(res);
       window.location.href = "/admin";
     },
     error : function(xhr, errmg, err){
@@ -405,6 +407,50 @@ VerifyOtpForm.on("submit", function(e){
     }
   })
 
+})
+
+SendCodeFormEmail.on("submit", function(e){
+  e.preventDefault();
+  
+  $.ajax({
+    type : "POST",
+    url : "{% url 'accounts:api-v1:send-code-email' %}",
+    data : {
+      email : $("#email").val()
+    },
+
+    success : function(res){
+      SendCodeFormEmail.addClass("d-none");
+      VerifyOtpFormEmail.removeClass("d-none");
+    },
+    error : function(xhr, errmg, err){
+      $("#send-form-error-email").html(xhr?.responseJSON?.error)
+    }
+  })
+
+})
+
+VerifyOtpFormEmail.on("submit", function(e){
+  e.preventDefault();
+
+  const email = $("#email").val();
+
+  $.ajax({
+    method : "POST",
+    url : "{% url 'accounts:staff_login' %}",
+    data : {
+      email : email,
+      otp_code : $("#otpCodeEmail").val(),
+      login_method : "EMAIL",
+      csrfmiddlewaretoken : "{{csrf_token}}"
+    },
+    success : function(res){
+      window.location.href = "/admin";
+    },
+    error : function(xhr, errmg, err){
+      $("#verify-form-error-email").html(xhr?.responseJSON?.error);
+    }
+  })
 })
 
 </script>

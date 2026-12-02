@@ -10,19 +10,32 @@ def staff_login(request, *args):
     
     if request.method == 'POST':
         
-        phone = request.POST.get("phone")
+        login_method = request.POST.get("login_method", "PHONE") # or EMAIL
         code = request.POST.get("otp_code")
         
-        if not phone or not code:
-            return JsonResponse({"error": "phone and otp-code is required !"}, status=400)
+        if login_method == "EMAIL":
+            email = request.POST.get("email")
             
+            user = User.objects.filter(email= email).first()
         
-        user = User.objects.filter(phone= phone).first()
+        else:
+            
+            phone = request.POST.get("phone")
+            
+            user = User.objects.filter(phone= phone).first()
+        
+        if not code:
+            return JsonResponse({"error": "otp-code is required !"}, status=400)
+            
         
         if not user or not user.is_staff:
             return JsonResponse({"error" : f"User with {phone} not founded !"}, status=400)
         
-        otp_code = OtpCode.objects.select_related("user").filter(user__phone=phone, otp_code=code).first()
+        if login_method == "EMAIL":
+            otp_code = OtpCode.objects.select_related("user").filter(user__email=email, otp_code=code).first()
+        
+        else:
+            otp_code = OtpCode.objects.select_related("user").filter(user__phone=phone, otp_code=code).first()
         
         if not otp_code:
             return JsonResponse({"error": "Code is incurrect"}, status=400)
