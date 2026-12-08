@@ -75,6 +75,8 @@ class VerifyCodeSerializer(serializers.Serializer):
 
         identifier, method= (phone, "phone") if phone else (email, "email")
         
+        attrs["method"] = method
+        
         result = OTPService.verify_otp(identifier, method=method, code=code)
         
         if result.get("status") != "ok":
@@ -89,19 +91,17 @@ class VerifyCodeSerializer(serializers.Serializer):
 
 
 class UserInfoSerailzier(serializers.ModelSerializer):
-    full_name = serializers.CharField(required = False)
+    full_name = serializers.CharField(required = False, allow_blank=True)
 
     def update(self, instance, validated_data):
 
-        if validated_data.get('full_name', None):
-            user_profile = Profile.objects.select_related("user").get(user = self.context["request"].user)
+        if 'full_name' in validated_data:
+            user_profile = Profile.objects.select_related("user").get(
+                user=self.context["request"].user
+            )
 
-            user_profile.full_name = validated_data.get('full_name',None)
-            user_profile.save()
-
-            validated_data.pop('full_name')
-
-        
+            user_profile.full_name = validated_data.pop('full_name')
+            user_profile.save(update_fields=['full_name'])
 
         return super().update(instance, validated_data)
 

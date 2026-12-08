@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.pagination import PageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
+from django.shortcuts import Http404
 from shop.models import Product , SpecialSuggestion, Comment
 from .serializers import ProductSerializer, SpecialSuggestionSerilaizer, CommentSerializer
 from .paginations import DefaultPagination
@@ -31,5 +32,10 @@ class SpecialSuggestionApiView(RetrieveAPIView):
     serializer_class = SpecialSuggestionSerilaizer
     
     def get_object(self):
-        return SpecialSuggestion.objects.prefetch_related("products").filter(is_active=True).first()
+        special_suggestion = SpecialSuggestion.objects.prefetch_related("products").filter(is_active=True).first()
+        
+        if not special_suggestion:
+            raise Http404()
+        
+        return special_suggestion
     

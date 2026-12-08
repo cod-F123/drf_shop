@@ -29,7 +29,7 @@ def test_returns_active_suggestion_with_products(api_client, make_product):
     assert response.data["remaining_sconds"] > 0
 
 
-def test_inactive_suggestion_is_not_returned(api_client, make_product):
+def test_inactive_suggestion_is_status_404_returned(api_client, make_product):
     product = make_product()
     suggestion = SpecialSuggestion.objects.create(
         end_at=timezone.now() + timedelta(days=1), is_active=False
@@ -38,6 +38,6 @@ def test_inactive_suggestion_is_not_returned(api_client, make_product):
 
     response = api_client.get(_url())
 
-    assert response.status_code == 200
+    assert response.status_code == 404
     products = response.data.get("products") or []
     assert all(item["id"] != product.id for item in products)

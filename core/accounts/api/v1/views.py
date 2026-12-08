@@ -20,7 +20,12 @@ class LoginWithOtpApiView(GenericAPIView):
         serailzier = self.serializer_class(data = request.data)
 
         if serailzier.is_valid():
-            user = User.objects.get(phone = serailzier.validated_data.get('phone'))
+            
+            if serailzier.validated_data.get("method") == "phone":
+                user = User.objects.get(phone = serailzier.validated_data.get('phone'))
+            else:
+                user = User.objects.get(email = serailzier.validated_data.get('email'))
+                
             user.is_verified = True
             user.save()
 

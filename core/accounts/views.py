@@ -29,7 +29,7 @@ def staff_login(request, *args):
             
         
         if not user or not user.is_staff:
-            return JsonResponse({"error" : f"User with {phone} not founded !"}, status=400)
+            return JsonResponse({"error" : "User  not founded !"}, status=400)
         
         if login_method == "EMAIL":
             otp_code = OtpCode.objects.select_related("user").filter(user__email=email, otp_code=code).first()

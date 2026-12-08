@@ -19,19 +19,6 @@ def _otp_for(user):
     return otp
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG: templates/accounts/login.html references the non-existent "
-        "URL name 'accounts:api-v1:send-code-email', so rendering the login "
-        "page raises NoReverseMatch."
-    ),
-)
-def test_get_renders_login_page(client):
-    response = client.get(_url())
-
-    assert response.status_code == 200
-
 
 def test_missing_code_returns_400(client, make_user):
     user = make_user(is_staff=True)

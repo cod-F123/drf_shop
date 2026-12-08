@@ -414,7 +414,7 @@ SendCodeFormEmail.on("submit", function(e){
   
   $.ajax({
     type : "POST",
-    url : "{% url 'accounts:api-v1:send-code-email' %}",
+    url : "{% url 'accounts:api-v1:send-verify-code' %}",
     data : {
       email : $("#email").val()
     },

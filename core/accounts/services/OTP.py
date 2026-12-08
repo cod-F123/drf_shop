@@ -51,5 +51,7 @@ class OTPService:
             result["error"] = {'otp_code' : 'invalid code'}
             
             return result
+        
+        otp_code.delete()
 
         return result
