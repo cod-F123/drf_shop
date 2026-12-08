@@ -65,7 +65,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects = UserManager()
 
     def __str__(self):
-        return self.phone
+        return self.phone or self.email
     
 
 class Profile(models.Model):
