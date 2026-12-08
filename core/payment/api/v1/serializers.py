@@ -14,9 +14,17 @@ class OrderItemSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
 
         product = attrs.get("product")
-        
-        if (product.stock - attrs.get("quantity", 1)) <= 0 :
+        quantity = attrs.get("quantity", 1)
+
+        if quantity < 1:
+            raise serializers.ValidationError(
+                {'quantity': "Quantity must be at least 1."}
+            )
+
+        if product.stock - quantity < 0:
             raise serializers.ValidationError({'product': f"Not enough stock for {product.title}"})
+
+        attrs["quantity"] = quantity
 
         return super().validate(attrs)
     
@@ -43,11 +51,28 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
 
-        if len(attrs.get('items', 0)) < 1 :
+        items = attrs.get('items', [])
+
+        if len(items) < 1 :
             raise serializers.ValidationError(
                 'Order must contain at least one item.'
             )
-        
+
+        stock_usage = {}
+
+        for item in items:
+            product = item["product"]
+            usage = stock_usage.setdefault(
+                product.pk, {"product": product, "quantity": 0}
+            )
+            usage["quantity"] += item.get("quantity", 1)
+
+        for usage in stock_usage.values():
+            if usage["quantity"] > usage["product"].stock:
+                raise serializers.ValidationError(
+                    {'items': f"Not enough stock for {usage['product'].title}"}
+                )
+
         return super().validate(attrs)
     
 

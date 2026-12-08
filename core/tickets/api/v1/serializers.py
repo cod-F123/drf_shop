@@ -17,6 +17,17 @@ class TicketReplySerializer(serializers.ModelSerializer):
 
     created_at = serializers.DateTimeField("%Y/%m/%d %H:%M", read_only = True)
 
+    def validate(self, attrs):
+
+        request = self.context.get("request")
+        ticket = attrs.get("ticket")
+
+        if request and ticket and ticket.creator_id != request.user.id:
+            raise serializers.ValidationError(
+                {"ticket": "You cannot reply to a ticket you do not own."}
+            )
+
+        return super().validate(attrs)
 
     def to_representation(self, instance):
         rep = super().to_representation(instance)

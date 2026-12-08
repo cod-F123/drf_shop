@@ -22,7 +22,7 @@ class TestSendOtp:
         assert calls == [
             (
                 "emails/otp_verification.tpl",
-                {"username": "user@example.com", "otp_code": "123456"},
+                {"user_name": "user@example.com", "otp_code": "123456"},
                 ["user@example.com"],
             )
         ]

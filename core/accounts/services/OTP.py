@@ -8,7 +8,7 @@ class OTPService:
         
         match (method):
             case "email":
-                send_email("emails/otp_verification.tpl",{"username" : identifier, "otp_code":otp_code},[identifier])
+                send_email("emails/otp_verification.tpl",{"user_name" : identifier, "otp_code":otp_code},[identifier])
             
             case "phone":
                 pass
