@@ -96,7 +96,7 @@ class ProductSerializer(serializers.ModelSerializer):
         if request.parser_context.get("kwargs").get("slug"):
             rep.pop('relative_url')
             rep.pop('absolute_url')
-            rep["related_products"] = RelatedProductSerializer(Product.objects.filter(category__name = rep.get("category").get("name"))[:10], many=True, context={"request":request}).data
+            rep["related_products"] = RelatedProductSerializer(Product.objects.filter(category__name = rep.get("category").get("name")).exclude(slug=rep.get("slug"))[:10], many=True, context={"request":request}).data
 
         else:
             rep.pop('galary')
